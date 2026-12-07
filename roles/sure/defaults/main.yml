@@ -45,7 +45,7 @@ sure_redis_password: "{{ vault_sure_redis_password }}"
 # Fournisseurs de taux de change et cours boursiers / ETF
 sure_exchange_rate_provider: "yahoo_finance" # yahoo_finance | twelve_data
 sure_securities_provider: "yahoo_finance" # yahoo_finance | twelve_data
-sure_twelve_data_api_key: "{{ vault_sure_twelve_data_api_key | default('') }}"
+sure_twelve_data_api_key: "{{  | default('') }}"
 
 # Configuration SMTP (par défaut sur le relais Mailgun global de Talos)
 sure_smtp_enabled: true
