@@ -6,6 +6,17 @@
     system: true
     state: present
 
+- name: Create base and daemon directories for {{ multica_role_name }}
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ multica_system_user }}"
+    group: "{{ multica_system_group }}"
+    mode: "0755"
+  loop:
+    - "{{ multica_root_dir }}"
+    - "{{ multica_root_dir }}/daemon"
+
 - name: Ensure dedicated system user exists for {{ multica_role_name }}
   ansible.builtin.user:
     name: "{{ multica_system_user }}"
@@ -19,13 +30,15 @@
     create_home: true
     state: present
 
-- name: Create base directory for {{ multica_role_name }}
-  ansible.builtin.file:
-    path: "{{ multica_root_dir }}"
-    state: directory
-    owner: "{{ multica_system_user }}"
-    group: "{{ multica_system_group }}"
-    mode: "0755"
+- name: Configure passwordless sudo for {{ multica_system_user }}
+  ansible.builtin.lineinfile:
+    path: "/etc/sudoers.d/{{ multica_system_user }}"
+    state: present
+    line: "{{ multica_system_user }} ALL=(ALL) NOPASSWD: ALL"
+    mode: "0440"
+    create: true
+    validate: /usr/sbin/visudo -cf %s
+  when: multica_system_sudo | default(true) | bool
 
 - name: Create data and configuration subdirectories
   ansible.builtin.file:
@@ -36,7 +49,7 @@
     mode: "0755"
   loop: "{{ multica_subdirs }}"
 
-- name: Ensure daemon home and workspaces directories exist
+- name: Ensure daemon home and workspaces directories exist with proper ownership
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
@@ -46,4 +59,14 @@
   loop:
     - "{{ multica_home_dir }}"
     - "{{ multica_workspaces_dir }}"
+  when: multica_daemon_enabled | bool
+
+- name: Ensure standard PATH is present in multica-runner shell profile
+  ansible.builtin.lineinfile:
+    path: "{{ multica_home_dir }}/.bashrc"
+    line: 'export PATH="/usr/local/bin:/usr/bin:/bin:{{ multica_home_dir }}/.local/bin:$PATH"'
+    create: true
+    owner: "{{ multica_system_user }}"
+    group: "{{ multica_system_group }}"
+    mode: "0644"
   when: multica_daemon_enabled | bool

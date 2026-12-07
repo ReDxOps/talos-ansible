@@ -7,15 +7,17 @@
 - name: Install Antigravity AGY CLI
   when: not agy_bin_stat.stat.exists
   block:
-    - name: Download Antigravity installation script
+    - name: Download Antigravity installation script to root home
       ansible.builtin.get_url:
         url: "{{ ai_cli_tools_agy_install_url }}"
-        dest: /tmp/agy_install.sh
+        dest: /root/agy_install.sh
+        owner: root
+        group: root
         mode: "0750"
 
-    - name: Execute Antigravity installer to target bin directory
+    - name: Execute Antigravity installer via bash
       ansible.builtin.command:
-        cmd: "/tmp/agy_install.sh -d {{ ai_cli_tools_bin_dir }}"
+        cmd: "bash /root/agy_install.sh -d {{ ai_cli_tools_bin_dir }}"
       changed_when: true
 
     - name: Ensure proper executable permissions on agy binary
@@ -31,9 +33,9 @@
         msg: "Échec de l'installation d'Antigravity AGY CLI : {{ ansible_failed_result.msg | default('erreur inconnue') }}"
 
   always:
-    - name: Clean up temporary installer script
+    - name: Clean up Antigravity installer script
       ansible.builtin.file:
-        path: /tmp/agy_install.sh
+        path: /root/agy_install.sh
         state: absent
 
 - name: Verify Antigravity AGY CLI installation

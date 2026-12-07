@@ -1,12 +1,60 @@
 ---
-- name: Install Claude Code CLI via npm
-  community.general.npm:
-    name: "{{ ai_cli_tools_claude_package }}"
-    global: true
-    state: present
+- name: Check if system claude binary exists in /usr/local/bin
+  ansible.builtin.stat:
+    path: "{{ ai_cli_tools_bin_dir }}/claude"
+  register: claude_system_bin
 
-- name: Verify Claude Code CLI installation
-  ansible.builtin.command: claude --version
-  register: claude_cli_check
+- name: Find any existing claude binary on the system
+  ansible.builtin.command: which claude
+  register: claude_which
   changed_when: false
+  failed_when: false
+  when: not claude_system_bin.stat.exists
+
+- name: Symlink existing claude binary to /usr/local/bin if found
+  ansible.builtin.file:
+    src: "{{ claude_which.stdout }}"
+    dest: "{{ ai_cli_tools_bin_dir }}/claude"
+    state: link
+    force: true
+  when:
+    - not claude_system_bin.stat.exists
+    - claude_which.rc == 0
+    - claude_which.stdout is defined
+    - claude_which.stdout | length > 0
+
+- name: Install Claude Code CLI if not present
+  when:
+    - not claude_system_bin.stat.exists
+    - claude_which.rc != 0
+  block:
+    - name: Ensure target user home and bin directory exist
+      ansible.builtin.file:
+        path: "{{ ai_cli_tools_target_home }}/.local/bin"
+        state: directory
+        owner: "{{ ai_cli_tools_target_user }}"
+        group: "{{ ai_cli_tools_target_group }}"
+        mode: "0755"
+
+    - name: Install Claude Code CLI via native installer under target user
+      ansible.builtin.shell: |
+        set -euo pipefail
+        curl -fsSL https://claude.ai/install.sh | bash
+      become: true
+      become_user: "{{ ai_cli_tools_target_user }}"
+      environment:
+        HOME: "{{ ai_cli_tools_target_home }}"
+      changed_when: true
+
+    - name: Symlink claude to system bin directory
+      ansible.builtin.file:
+        src: "{{ ai_cli_tools_target_home }}/.local/bin/claude"
+        dest: "{{ ai_cli_tools_bin_dir }}/claude"
+        state: link
+        force: true
+
+- name: Ensure claude binary has executable permissions for all users
+  ansible.builtin.file:
+    path: "{{ ai_cli_tools_bin_dir }}/claude"
+    mode: "0755"
   failed_when: false

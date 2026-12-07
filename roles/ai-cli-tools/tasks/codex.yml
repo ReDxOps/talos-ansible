@@ -1,12 +1,35 @@
 ---
-- name: Install Codex CLI via npm
-  community.general.npm:
-    name: "{{ ai_cli_tools_codex_package }}"
-    global: true
-    state: present
+- name: Check if system codex binary exists in target bin directory
+  ansible.builtin.stat:
+    path: "{{ ai_cli_tools_bin_dir }}/codex"
+  register: codex_system_bin
 
-- name: Verify Codex CLI installation
-  ansible.builtin.command: codex --version
-  register: codex_cli_check
+- name: Install Codex CLI globally via npm with system prefix
+  ansible.builtin.command:
+    cmd: "npm install -g --prefix /usr/local {{ ai_cli_tools_codex_package }}"
+  changed_when: true
+  when: not codex_system_bin.stat.exists
+
+- name: Find installed codex binary
+  ansible.builtin.command: which codex
+  register: codex_which
   changed_when: false
+  failed_when: false
+
+- name: Ensure codex is symlinked in target bin directory
+  ansible.builtin.file:
+    src: "{{ codex_which.stdout }}"
+    dest: "{{ ai_cli_tools_bin_dir }}/codex"
+    state: link
+    force: true
+  when:
+    - codex_which.rc == 0
+    - codex_which.stdout is defined
+    - codex_which.stdout | length > 0
+    - codex_which.stdout != (ai_cli_tools_bin_dir ~ '/codex')
+
+- name: Ensure codex binary has executable permissions for all users
+  ansible.builtin.file:
+    path: "{{ ai_cli_tools_bin_dir }}/codex"
+    mode: "0755"
   failed_when: false

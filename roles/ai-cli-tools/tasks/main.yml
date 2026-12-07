@@ -20,3 +20,15 @@
   ansible.builtin.import_tasks: agy.yml
   when: ai_cli_tools_install_agy | bool
   tags: [ai_cli, ai_cli_agy]
+
+- name: Ensure global node_modules have traversal permissions for all users
+  ansible.builtin.file:
+    path: "{{ item }}"
+    mode: "u=rwX,g=rX,o=rX"
+    recurse: true
+  loop:
+    - /usr/lib/node_modules
+    - /usr/local/lib/node_modules
+  failed_when: false
+  when: (ai_cli_tools_install_claude | bool) or (ai_cli_tools_install_codex | bool)
+  tags: [ai_cli, ai_cli_permissions]
