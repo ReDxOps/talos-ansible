@@ -28,6 +28,7 @@
 - name: Fetch Tailscale status
   ansible.builtin.command: tailscale status --json
   changed_when: false
+  check_mode: false
   register: common_tailscale_status
 
 - name: Parse status JSON
@@ -46,3 +47,16 @@
 - name: Ensure Tailscale does not override DNS
   ansible.builtin.command: tailscale set --accept-dns=false
   changed_when: false
+
+# Keep the real 100.x source IP (no SNAT/masquerade) so that Traefik's
+# tailscaleOnly allowlist stays strict.
+- name: Read Tailscale prefs
+  ansible.builtin.command: tailscale debug prefs
+  changed_when: false
+  check_mode: false
+  register: common_tailscale_prefs
+
+- name: Disable SNAT of subnet routes
+  ansible.builtin.command: tailscale set --snat-subnet-routes=false
+  when: not (common_tailscale_prefs.stdout | from_json).NoSNAT | default(false)
+  changed_when: true
