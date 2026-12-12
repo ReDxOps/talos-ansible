@@ -17,7 +17,7 @@ affine_postgres_image_tag: "pg16"
 
 # renovate: datasource=docker
 affine_redis_image: "redis"
-affine_redis_image_tag: "8.12.0-alpine"
+affine_redis_image_tag: "8.12.1-alpine"
 
 # renovate: datasource=docker
 invoiceninja_nginx_image: "nginx"
@@ -25,7 +25,7 @@ invoiceninja_nginx_image_tag: "1.31.10"
 
 # renovate: datasource=docker
 invoiceninja_redis_image: "redis"
-invoiceninja_redis_image_tag: "8.12.0-alpine"
+invoiceninja_redis_image_tag: "8.12.1-alpine"
 
 # renovate: datasource=docker
 invoiceninja_mariadb_image: "mariadb"
@@ -133,7 +133,7 @@ sure_postgres_image_tag: "19.0-alpine3.24"
 
 # renovate: datasource=docker
 sure_redis_image: "redis"
-sure_redis_image_tag: "8.12.0-alpine3.23"
+sure_redis_image_tag: "8.12.1-alpine3.23"
 
 # renovate: datasource=docker
 traefik_app_image: "traefik"
@@ -149,11 +149,11 @@ vikunja_postgres_image_tag: "17-alpine"
 
 # renovate: datasource=docker
 vikunja_redis_image: "redis"
-vikunja_redis_image_tag: "8.12.0-alpine"
+vikunja_redis_image_tag: "8.12.1-alpine"
 
 # renovate: datasource=docker
 wikijs_app_image: "requarks/wiki"
-wikijs_app_image_tag: "3.7"
+wikijs_app_image_tag: "3.9"
 
 # renovate: datasource=docker
 wikijs_postgres_image: "postgres"
@@ -169,7 +169,7 @@ wp_3lbshop_mysql_image_tag: "8.4"
 
 # renovate: datasource=docker
 wp_3lbshop_redis_image: "redis"
-wp_3lbshop_redis_image_tag: "8.12.0-alpine"
+wp_3lbshop_redis_image_tag: "8.12.1-alpine"
 
 # renovate: datasource=docker
 wp_flageulcouverture_app_image: "wordpress"
@@ -185,7 +185,7 @@ invoiceninja_hestia_nginx_image_tag: "1.31.10"
 
 # renovate: datasource=docker
 invoiceninja_hestia_redis_image: "redis"
-invoiceninja_hestia_redis_image_tag: "8.12.0-alpine"
+invoiceninja_hestia_redis_image_tag: "8.12.1-alpine"
 
 # renovate: datasource=docker
 invoiceninja_hestia_mariadb_image: "mariadb"
