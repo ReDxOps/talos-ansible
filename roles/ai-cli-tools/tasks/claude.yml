@@ -53,6 +53,11 @@
         state: link
         force: true
 
+  rescue:
+    - name: Fail explicitly when Claude Code CLI installation fails
+      ansible.builtin.fail:
+        msg: "Échec de l'installation de Claude Code CLI : {{ ansible_failed_result.msg | default('erreur inconnue') }}"
+
 - name: Ensure claude binary has executable permissions for all users
   ansible.builtin.file:
     path: "{{ ai_cli_tools_bin_dir }}/claude"
