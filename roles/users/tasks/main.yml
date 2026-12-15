@@ -1,0 +1,141 @@
+---
+- name: Validate users_admins entries
+  ansible.builtin.assert:
+    that:
+      - item.name is defined
+      - item.name is string
+      - item.name is match('^[a-z_][a-z0-9_-]{0,31}$')
+      - item.name not in users_reserved_names
+      - (item.state | default('present')) in ['present', 'absent']
+      - >-
+        (item.state | default('present')) == 'absent' or (
+          item.ssh_pubkeys is defined and
+          item.ssh_pubkeys is sequence and
+          item.ssh_pubkeys is not string and
+          (item.ssh_pubkeys | map('trim') | reject('equalto', '') | list | length) > 0
+        )
+    fail_msg: >-
+      Entrée invalide dans users_admins pour '{{ item.name | default('inconnu') }}' :
+      vérifiez le nom POSIX (non réservé), state (present/absent) et la liste ssh_pubkeys.
+    quiet: true
+  loop: "{{ users_admins }}"
+  loop_control:
+    label: "{{ item.name | default('invalid') }}"
+
+- name: Categorize present and absent admin users
+  ansible.builtin.set_fact:
+    users_present_list: >-
+      {{
+        (users_admins | rejectattr('state', 'defined') | list) +
+        (users_admins | selectattr('state', 'defined') | selectattr('state', 'equalto', 'present') | list)
+      }}
+    users_absent_list: >-
+      {{
+        users_admins | selectattr('state', 'defined') | selectattr('state', 'equalto', 'absent') | list
+      }}
+
+- name: Ensure supplementary admin groups exist
+  ansible.builtin.group:
+    name: "{{ item }}"
+    state: present
+  loop: >-
+    {{
+      (
+        users_default_groups +
+        (users_present_list | selectattr('groups', 'defined') | map(attribute='groups') | flatten)
+      ) | unique
+    }}
+  when: (users_present_list | length) > 0
+
+- name: Ensure primary group exists for present admin users
+  ansible.builtin.group:
+    name: "{{ item.name }}"
+    state: present
+  loop: "{{ users_present_list }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Create or update admin users
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    group: "{{ item.name }}"
+    groups: "{{ item.groups | default(users_default_groups) }}"
+    append: false
+    password: "{{ item.password_hash | default('!') }}"
+    update_password: always
+    shell: "{{ item.shell | default(users_default_shell) }}"
+    create_home: true
+    state: present
+  no_log: true
+  loop: "{{ users_present_list }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Configure authorized SSH keys for admin users
+  ansible.posix.authorized_key:
+    user: "{{ item.name }}"
+    key: "{{ item.ssh_pubkeys | map('trim') | reject('equalto', '') | join('\n') }}"
+    state: present
+    exclusive: "{{ item.ssh_exclusive | default(true) | bool }}"
+  loop: "{{ users_present_list }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Configure passwordless sudo for admin users
+  ansible.builtin.copy:
+    content: "{{ item.name }} ALL=(ALL) NOPASSWD: ALL\n"
+    dest: "/etc/sudoers.d/{{ item.name }}"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
+  loop: "{{ users_present_list }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.sudo_nopasswd | default(users_default_sudo_nopasswd) | bool
+
+- name: Remove sudoers file when passwordless sudo is disabled or user is absent
+  ansible.builtin.file:
+    path: "/etc/sudoers.d/{{ item.name }}"
+    state: absent
+  loop: "{{ users_admins }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: >-
+    (item.state | default('present')) == 'absent' or
+    not (item.sudo_nopasswd | default(users_default_sudo_nopasswd) | bool)
+
+- name: Remove revoked admin users
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    state: absent
+    remove: "{{ item.remove_home | default(false) | bool }}"
+    force: "{{ item.force_remove | default(false) | bool }}"
+  loop: "{{ users_absent_list }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Remove primary group of revoked admin users
+  ansible.builtin.group:
+    name: "{{ item.name }}"
+    state: absent
+  loop: "{{ users_absent_list }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Configure OpenSSH AllowUsers drop-in for additional admin users
+  ansible.builtin.template:
+    src: sshd_users.conf.j2
+    dest: "{{ users_sshd_dropin_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Validate and restart ssh
+  when: (users_present_list | length) > 0
+
+- name: Remove OpenSSH AllowUsers drop-in when no additional admin user is active
+  ansible.builtin.file:
+    path: "{{ users_sshd_dropin_path }}"
+    state: absent
+  notify: Validate and restart ssh
+  when: (users_present_list | length) == 0

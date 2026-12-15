@@ -17,5 +17,8 @@
     - role: common
       tags: common
 
+    - role: users
+      tags: users
+
     - role: monolithprojects.github_actions_runner
       tags: github_action_runner

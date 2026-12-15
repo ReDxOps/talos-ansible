@@ -1,0 +1,41 @@
+---
+# =============================================================================
+# Defaults pour le Rôle Users (Administrateurs supplémentaires)
+# =============================================================================
+
+# Liste des utilisateurs administrateurs supplémentaires à gérer.
+# Exemple :
+# users_admins:
+#   - name: "co-admin"
+#     state: present
+#     ssh_pubkeys:
+#       - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... co-admin@laptop"
+#     # Optionnel :
+#     # password_hash: "!"
+#     # shell: "/bin/bash"
+#     # groups: ["docker", "sudo"]
+#     # sudo_nopasswd: true
+#     # ssh_exclusive: true
+#     # remove_home: false
+users_admins: []
+
+# Configuration par défaut alignée sur les permissions de sentinel
+users_default_shell: "/bin/bash"
+users_default_groups:
+  - "{{ common_docker_group_name | default('docker') }}"
+  - "sudo"
+users_default_sudo_nopasswd: true
+
+# Drop-in OpenSSH chargé juste après 99-talos.conf pour étendre AllowUsers
+users_sshd_dropin_path: "/etc/ssh/sshd_config.d/99z-talos-users.conf"
+
+# Comptes système / bootstrap protégés contre toute modification par ce rôle
+users_reserved_names:
+  - "root"
+  - "{{ target_user | default('sentinel') }}"
+  - "{{ runner_user | default('github-runner') }}"
+  - "{{ common_default_user | default('debian') }}"
+  - "vagrant"
+  - "sshd"
+  - "nobody"
+  - "daemon"

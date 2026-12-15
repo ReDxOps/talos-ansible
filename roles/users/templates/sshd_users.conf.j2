@@ -1,0 +1,4 @@
+# Config TALOS - Additional Admin Users SSH Access
+# Managed by Ansible (role: users)
+
+AllowUsers {{ users_present_list | map(attribute='name') | unique | join(' ') }}
