@@ -7,5 +7,8 @@
     - role: common
       tags: common
 
+    - role: users
+      tags: users
+
     - role: hotfix_cve_2026_31431
       tags: hotfix_copyfail

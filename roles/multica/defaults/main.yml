@@ -21,6 +21,7 @@ multica_system_groups:
   - "docker"
 multica_system_uid: ""
 multica_system_gid: ""
+multica_system_sudo: true
 multica_home_dir: "{{ multica_root_dir }}/daemon/home"
 multica_workspaces_dir: "{{ multica_root_dir }}/daemon/workspaces"
 
@@ -70,7 +71,7 @@ multica_postgres_password: "{{ vault_multica_db_password | default(vault_multica
 multica_jwt_secret: "{{ vault_multica_jwt_secret | default('multica_jwt_secret_changeme') }}"
 multica_app_env: "production"
 multica_do_not_track: true
-multica_allow_signup: true
+multica_allow_signup: false
 multica_disable_workspace_creation: false
 multica_log_level: "info"
 

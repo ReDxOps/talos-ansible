@@ -6,6 +6,12 @@ target_ssh_port: 8888
 target_ssh_pubkey: "{{ lookup('file', '~/.ssh/id_ed25519.pub') }}"
 target_password_hash: "{{ vault_target_password_hash }}"
 
+users_admins:
+  - name: "lennybar"
+    state: present
+    ssh_pubkeys:
+      - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQC+xZrWFOBktZjugTqhD9MEXpDtMIdwiN2mHx4ewRRzxb0TWvRIKzEkuJsY4F2ser3NjeO7bZfn19a26A0abxl7yXYQrymLODL4hD0m+RfT+Bj+RTF3e2XeCc2qwIstomlCLDH54jpbYaVW/PPeFU+lV8WWKdB3ZzD2Ou2CdgdWqS/9MrlldFtcVqP/5MVjofxtNCghbOWgMv1IqttYjV+sPGCbVjXUQU7HgZ+V1lPXBPihcnFRUAm8lJLuMlh9AdmG5HcJbvh/sxWi8bUQsTdSZN7WbSNpg9NO2v8aTqgFa/J+9vTeZju5kjeFCP4927nwLlipemeaNPHpx/HzSvB+SavVcTibHPt9QWGcpJ5Th+IMYSUmVpkspuv+BqTEKvnbhcgLwBgdPBlWuOJMsVekp+gFfuO33fABIRE3bIVDicSC3Das3IX4dyFNNbEfr71xZJf03QlhPjulhHy5tjIMPKpKb7WWU4PgCw1ZJCrxvrrz/ke+d12ZilRj3uPVjuTP4wV4Y//d2PEaYJJfADYsr1RrU4UFJHmvOoBxnzyJndO3qNr7+BcUUMzp6WKULcgu0JvC+ZAoc00iz+iJRY89tsI+2WluEujyyQnyMMf4cwBN+0HAx+uxPXdg6YmmIKFwiyS72thxrqrvcSzmuLA6XRDU6tC5E4IIYcagF9gVTQ== lennybardet.pro@gmail.com"
+
 remove_default_user: true
 common_default_user: "debian"
 
@@ -33,7 +39,6 @@ ark_fjordur_server_list_port: 27015
 minecraft_server_port: 25565
 palworld_server_port: 8211
 palworld_server_rcon_port: 25575
-
 
 common_ufw_rules_extra:
   - { port: "{{ tailscale_p2p_port }}", proto: "udp", comment: "Tailscale P2P" }

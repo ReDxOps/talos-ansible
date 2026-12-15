@@ -4,14 +4,15 @@
 # =============================================================================
 
 # --- Bascules d'installation (Feature Flags) --------------------------------
-ai_cli_tools_install_claude: false
-ai_cli_tools_install_agy: false
-ai_cli_tools_install_codex: false
+ai_cli_tools_install_claude: true
+ai_cli_tools_install_agy: true
+ai_cli_tools_install_codex: true
 
 # --- Utilisateur et Groupe Système Cibles -----------------------------------
 # Définit l'utilisateur hôte bénéficiaire (ex: runner multica)
 ai_cli_tools_target_user: "{{ multica_system_user | default('multica-runner') }}"
 ai_cli_tools_target_group: "{{ multica_system_group | default('multica-runner') }}"
+ai_cli_tools_target_home: "{{ multica_home_dir | default('/opt/talos/multica/daemon/home') }}"
 
 # --- Runtime Node.js & npm (Requis pour Claude Code CLI et Codex CLI) --------
 ai_cli_tools_install_nodejs: true
