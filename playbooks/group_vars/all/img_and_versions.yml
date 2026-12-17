@@ -101,7 +101,7 @@ passbolt_mariadb_image_tag: "11.8"
 
 # renovate: datasource=docker
 palworld_server_app_image: "thijsvanloef/palworld-server-docker"
-palworld_server_app_image_tag: "v2.8.1"
+palworld_server_app_image_tag: "v2.8.2"
 
 # renovate: datasource=docker
 portainer_app_image: "portainer/portainer-ee"
