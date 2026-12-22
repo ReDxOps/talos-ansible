@@ -195,9 +195,24 @@ invoiceninja_hestia_mariadb_image_tag: "11.8"
 kopia_app_image: "kopia/kopia"
 kopia_app_image_tag: "0.23.1"
 
+# renovate: datasource=docker
+gta6_watch_newswire_image: "nightmean/rockstar-newswire"
+gta6_watch_newswire_image_tag: "2.1.1"
+
+# renovate: datasource=docker
+gta6_watch_changedetection_image: "dgtlmoon/changedetection.io"
+gta6_watch_changedetection_image_tag: "0.71.4"
+
+# renovate: datasource=docker
+gta6_watch_sockpuppet_image: "dgtlmoon/sockpuppetbrowser"
+gta6_watch_sockpuppet_image_tag: "0.0.5"
+
 ####################################
 # -------- Manual update --------- #
 ####################################
+
+gta6_watch_feedcord_image: "qolors/feedcord"
+gta6_watch_feedcord_image_tag: "latest"
 
 invoiceninja_hestia_app_image: "invoiceninja/invoiceninja-debian"
 invoiceninja_hestia_app_image_tag: "5.13"

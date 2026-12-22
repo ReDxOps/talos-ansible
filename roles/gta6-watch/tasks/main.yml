@@ -1,0 +1,60 @@
+---
+# Création du groupe système dédié à la stack sur l'hôte
+- name: Create application user group
+  ansible.builtin.group:
+    name: "{{ gta6_watch_group_name }}"
+    state: present
+    system: true
+    gid: "{{ gta6_watch_group_id | default(omit, boolean=True) }}"
+
+# Création de l'utilisateur système sans shell ni mot de passe (principe du moindre privilège)
+- name: Create application user
+  ansible.builtin.user:
+    name: "{{ gta6_watch_user_name }}"
+    password: "!"
+    shell: "/usr/sbin/nologin"
+    system: true
+    create_home: false
+    state: present
+    uid: "{{ gta6_watch_user_id | default(omit, boolean=True) }}"
+    group: "{{ gta6_watch_group_name }}"
+
+# Préparation de l'arborescence racine et des volumes persistants
+# Note : avec cap_drop: ALL, les conteneurs root perdent CAP_DAC_OVERRIDE et exigent
+# un ownership exact sur leurs volumes/configs ; newswire tourne sous node (1000:1000).
+- name: Create application directories
+  ansible.builtin.file:
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ item.group }}"
+    mode: "{{ item.mode }}"
+    path: "{{ item.path }}"
+  loop:
+    - { path: "{{ gta6_watch_root_dir }}", owner: "{{ gta6_watch_user_name }}", group: "{{ gta6_watch_group_name }}", mode: "0755" }
+    - { path: "{{ gta6_watch_root_dir }}/rockstar-tracker", owner: "{{ gta6_watch_newswire_uid }}", group: "{{ gta6_watch_newswire_gid }}", mode: "0750" }
+    - { path: "{{ gta6_watch_root_dir }}/feedcord", owner: "root", group: "root", mode: "0755" }
+    - { path: "{{ gta6_watch_root_dir }}/changedetection-data", owner: "root", group: "root", mode: "0755" }
+
+# Déploiement des fichiers de configuration (.env et appsettings.json en droits restreints)
+- name: Copy application templates
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    owner: "{{ item.owner }}"
+    group: "{{ item.group }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { src: ".env.j2", dest: "{{ gta6_watch_root_dir }}/.env", owner: "{{ gta6_watch_user_name }}", group: "{{ gta6_watch_group_name }}", mode: "0600" }
+    - { src: "docker-compose.yml.j2", dest: "{{ gta6_watch_root_dir }}/docker-compose.yml", owner: "{{ gta6_watch_user_name }}", group: "{{ gta6_watch_group_name }}", mode: "0644" }
+    - { src: "rockstar-config.yaml.j2", dest: "{{ gta6_watch_root_dir }}/rockstar-tracker/config.yaml", owner: "{{ gta6_watch_newswire_uid }}", group: "{{ gta6_watch_newswire_gid }}", mode: "0640" }
+    - { src: "appsettings.json.j2", dest: "{{ gta6_watch_root_dir }}/feedcord/appsettings.json", owner: "root", group: "root", mode: "0600" }
+
+# Déploiement ou changement d'état déclaratif via Docker Compose v2
+- name: Manage docker-compose stack state
+  community.docker.docker_compose_v2:
+    project_src: "{{ gta6_watch_root_dir }}"
+    state: "{{ gta6_watch_stack_state }}"
+    pull: "{{ 'always' if gta6_watch_stack_state == 'present' else 'missing' }}"
+    remove_orphans: true
+    wait: "{{ gta6_watch_stack_state == 'present' }}"
+    wait_timeout: 120
