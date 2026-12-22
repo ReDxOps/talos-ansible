@@ -1,0 +1,66 @@
+---
+# État souhaité de la stack (surchargé par playbooks/group_vars/all/stacks.yml)
+gta6_watch_stack_state: "present" # present | stopped | absent
+
+# Identité du rôle et images Docker (surchargées par img_and_versions.yml)
+gta6_watch_app_name: "gta6-watch"
+gta6_watch_newswire_image: "nightmean/rockstar-newswire"
+gta6_watch_newswire_image_tag: "2.1.1"
+gta6_watch_feedcord_image: "qolors/feedcord"
+gta6_watch_feedcord_image_tag: "latest"
+gta6_watch_changedetection_image: "dgtlmoon/changedetection.io"
+gta6_watch_changedetection_image_tag: "0.71.4"
+gta6_watch_sockpuppet_image: "dgtlmoon/sockpuppetbrowser"
+gta6_watch_sockpuppet_image_tag: "0.0.5"
+
+# Chemins, fuseau horaire et exposition réseau (Traefik restreint à Tailscale)
+gta6_watch_root_dir: "{{ project_root_dir }}/{{ gta6_watch_app_name }}"
+gta6_watch_web_url: "watch.{{ traefik_domain }}"
+gta6_watch_reverse_proxy_network: "{{ traefik_network }}"
+gta6_watch_traefik_middlewares: "secHeaders@file,tailscaleOnly@file"
+gta6_watch_changedetection_port: "5000"
+gta6_watch_timezone: "Europe/Paris"
+
+# Utilisateur et groupe système sur l'hôte (isolation des fichiers de configuration)
+gta6_watch_group_name: "gta6-watch"
+gta6_watch_user_name: "gta6-watch"
+gta6_watch_group_id: ""
+gta6_watch_user_id: ""
+
+# UID/GID interne de l'utilisateur 'node' dans l'image nightmean/rockstar-newswire
+gta6_watch_newswire_uid: "1000"
+gta6_watch_newswire_gid: "1000"
+
+# Active le navigateur headless Playwright pour changedetection.io (lourd en RAM)
+gta6_watch_browser_enabled: true
+
+# Webhooks Discord (issus d'Ansible Vault)
+gta6_watch_discord_webhook_officiel: "{{ vault_gta6_watch_discord_webhook_officiel }}"
+gta6_watch_discord_webhook_tech_sdk: "{{ vault_gta6_watch_discord_webhook_tech_sdk }}"
+gta6_watch_discord_webhook_bruit_commu: "{{ vault_gta6_watch_discord_webhook_bruit_commu }}"
+
+# Flux RSS VICEWIRE (URL vérifiée sur almogmaman12.github.io/vicewire/subscribe.html)
+gta6_watch_vicewire_feed_url: "https://almogmaman12.github.io/vicewire/data/feed.xml"
+
+# Flux Google Alerts RSS (optionnels tant qu'ils ne sont pas renseignés dans le Vault)
+gta6_watch_google_alert_rp_fr: "{{ vault_gta6_watch_google_alert_rp_fr | default('') }}"
+gta6_watch_google_alert_pc_en: "{{ vault_gta6_watch_google_alert_pc_en | default('') }}"
+gta6_watch_google_alert_sixm_rome: "{{ vault_gta6_watch_google_alert_sixm_rome | default('') }}"
+gta6_watch_google_alert_forums: "{{ vault_gta6_watch_google_alert_forums | default('') }}"
+
+# Paramètres du tracker Rockstar Newswire
+gta6_watch_newswire_check_limit: 5
+gta6_watch_newswire_refresh_interval: 120
+gta6_watch_newswire_genres:
+  - "grand_theft_auto_vi"
+  - "announcements"
+
+# Ressources conteneurs (limites et réservations mémoire)
+gta6_watch_newswire_ram_reservation: "256M"
+gta6_watch_newswire_ram_limit: "768M"
+gta6_watch_feedcord_ram_reservation: "128M"
+gta6_watch_feedcord_ram_limit: "256M"
+gta6_watch_changedetection_ram_reservation: "128M"
+gta6_watch_changedetection_ram_limit: "512M"
+gta6_watch_sockpuppet_ram_reservation: "512M"
+gta6_watch_sockpuppet_ram_limit: "3072M"

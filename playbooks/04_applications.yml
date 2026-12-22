@@ -60,3 +60,6 @@
 
     - role: sure
       tags: sure
+
+    - role: gta6-watch
+      tags: gta6-watch

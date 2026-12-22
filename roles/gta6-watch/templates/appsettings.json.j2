@@ -1,0 +1,63 @@
+{% set google_alerts = [
+  gta6_watch_google_alert_rp_fr,
+  gta6_watch_google_alert_pc_en,
+  gta6_watch_google_alert_sixm_rome,
+  gta6_watch_google_alert_forums
+] | select('truthy') | list %}
+{% set commu_rss = [gta6_watch_vicewire_feed_url] + google_alerts %}
+{% set instances = [
+  {
+    "Id": "GTA6-Officiel",
+    "RssUrls": [
+      "https://forum.cfx.re/c/cfxre-announcements/66.rss",
+      "https://ir.take2games.com/rss/news-releases.xml"
+    ],
+    "YoutubeUrls": [
+      "https://www.youtube.com/feeds/videos.xml?channel_id=UC6VcWc1rAoWdBCM0JxrRQ3A"
+    ],
+    "Forum": false,
+    "DiscordWebhookUrl": gta6_watch_discord_webhook_officiel,
+    "RssCheckIntervalMinutes": 15,
+    "EnableAutoRemove": false,
+    "Color": 15158332,
+    "DescriptionLimit": 500,
+    "MarkdownFormat": false,
+    "PersistenceOnShutdown": true,
+    "Username": "Veille Officielle GTA 6"
+  },
+  {
+    "Id": "GTA6-Tech-SDK",
+    "RssUrls": [
+      "https://github.com/citizenfx/fivem/releases.atom",
+      "https://forum.cfx.re/c/releases/7.rss",
+      "https://github.com/overextended/ox_lib/releases.atom",
+      "https://github.com/Qbox-project/qbx_core/releases.atom",
+      "https://github.com/qbcore-framework/qb-core/releases.atom"
+    ],
+    "YoutubeUrls": [""],
+    "Forum": false,
+    "DiscordWebhookUrl": gta6_watch_discord_webhook_tech_sdk,
+    "RssCheckIntervalMinutes": 20,
+    "EnableAutoRemove": false,
+    "Color": 5793266,
+    "DescriptionLimit": 500,
+    "MarkdownFormat": false,
+    "PersistenceOnShutdown": true,
+    "Username": "Veille Tech & SDK"
+  },
+  {
+    "Id": "GTA6-Bruit-Commu",
+    "RssUrls": commu_rss,
+    "YoutubeUrls": [""],
+    "Forum": false,
+    "DiscordWebhookUrl": gta6_watch_discord_webhook_bruit_commu,
+    "RssCheckIntervalMinutes": 30,
+    "EnableAutoRemove": false,
+    "Color": 9807270,
+    "DescriptionLimit": 400,
+    "MarkdownFormat": false,
+    "PersistenceOnShutdown": true,
+    "Username": "Veille Commu, PC & Alertes"
+  }
+] %}
+{{ {"Instances": instances, "ConcurrentRequests": 10} | to_nice_json(indent=2) }}

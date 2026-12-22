@@ -1,0 +1,13 @@
+# Configuration Rockstar Newswire Tracker (générée par Ansible)
+enableDiscord: true
+enableRSS: true
+mergeFeeds: false
+webhookUrl: "" # Surchargé par la variable DISCORD_WEBHOOK_URL du .env
+discordProfileName: "Rockstar Newswire"
+dateFormat: "DD/MM/YYYY"
+checkLimit: {{ gta6_watch_newswire_check_limit }}
+refreshInterval: {{ gta6_watch_newswire_refresh_interval }}
+genres:
+{% for genre in gta6_watch_newswire_genres %}
+  - {{ genre }}
+{% endfor %}
